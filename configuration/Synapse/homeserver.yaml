@@ -1,0 +1,71 @@
+# Configuration file for Synapse.
+#
+# This is a YAML file: see [1] for a quick introduction. Note in particular
+# that *indentation is important*: all the elements of a list or dictionary
+# should have the same indentation.
+#
+# [1] https://docs.ansible.com/ansible/latest/reference_appendices/YAMLSyntax.html
+#
+# For more information on how to configure Synapse, including a complete accounting of
+# each option, go to docs/usage/configuration/config_documentation.md or
+# https://element-hq.github.io/synapse/latest/usage/configuration/config_documentation.html
+#
+# This is set in /etc/matrix-synapse/conf.d/server_name.yaml for Debian installations.
+# server_name: "SERVERNAME"
+# Core Server Settings
+# # --- Server Identity ---
+server_name: "matrix-synapse"
+public_baseurl: "http://192.121.133.187:8008/"
+pid_file: /run/matrix-synapse.pid
+
+macaroon_secret_key: "dd9906b7a9bb3ddcd07abb66f16dc471"
+registration_shared_secret: "b95a59e5fc9395ed62d44274d9945b08"
+
+# --- Networking ---
+listeners:
+  - port: 8008
+    tls: false
+    type: http
+    x_forwarded: false
+    resources:
+      - names: [client, federation]
+        compress: false
+
+# --- Database (PostgreSQL) ---
+database:
+  name: psycopg2
+  args:
+    user: synapse
+    password: "synapse"
+    database: synapse
+    host: localhost
+    port: 5432
+    cp_min: 5
+    cp_max: 10
+
+# --- Keycloak OIDC Integration ---
+oidc_config:
+  enabled: true
+  skip_verification: true
+  issuer: "http://192.121.133.187:8080/realms/emergency"
+  client_id: "synapse"
+  client_secret: "synapse_client_secret_change_me"
+  scopes: ["openid", "profile", "email"]
+  user_mapping_provider:
+    config:
+      localpart_template: "{{ user.preferred_username }}"
+      display_name_template: "{{ user.name }}"
+
+# --- Native Linux Paths ---
+signing_key_path: "/etc/matrix-synapse/homeserver.signing.key"
+media_store_path: "/var/lib/matrix-synapse/media_storage"
+log_config: "/etc/matrix-synapse/log.config"
+
+# --- Security & Registration ---
+enable_registration: false
+password_config:
+  enabled: true
+report_stats: false
+
+# --- Federation (Intranet Mode) ---
+federation_domain_whitelist: []

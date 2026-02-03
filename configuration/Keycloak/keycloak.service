@@ -1,0 +1,16 @@
+[Unit]
+Description=Keycloak IAM
+After=network.target postgresql.service
+
+[Service]
+User=keycloak
+Group=keycloak
+WorkingDirectory=/opt/keycloak
+ExecStart=/opt/keycloak/bin/kc.sh start
+Environment=JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+Restart=always
+LimitNOFILE=65535
+Environment=KEYCLOAK_ADMIN=admin
+Environment=KEYCLOAK_ADMIN_PASSWORD=admin
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,19 @@
+sudo apt install -y openjdk-21-jdk
+wget https://github.com/keycloak/keycloak/releases/download/25.0.2/keycloak-25.0.2.tar.gz
+sudo tar -xzf keycloak-25.0.2.tar.gz -C /opt
+sudo ln -s /opt/keycloak-25.0.2 /opt/keycloak
+
+sudo mkdir -p /opt/keycloak/data/import
+sudo mv realm-export.json /opt/keycloak/data/import/
+sudo chown -R keycloak:keycloak /opt/keycloak*
+sudo vim /etc/systemd/system/keycloak.service
+
+sudo systemctl daemon-reexec
+sudo systemctl daemon-reload
+
+sudo -u keycloak /opt/keycloak/bin/kc.sh build
+sudo -u keycloak /opt/keycloak/bin/kc.sh start --import-realm
+
+sudo systemctl enable keycloak 
+sudo systemctl start keycloak
+
